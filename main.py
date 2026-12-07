@@ -13,8 +13,8 @@ handler = logging.FileHandler('discord.log', 'w', 'utf-8')
 intents = discord.Intents.default()
 intents.message_content = True
 intents.members = True
-# REMEMBER TO SPELL AnnouceChannel AS AnnouceChannel NOT ANY OTHER WAY
-AnnouceChannel = None
+# REMEMBER TO SPELL AnnounceChannel AS AnnounceChannel NOT ANY OTHER WAY
+AnnounceChannel = None
 
 bot = commands.Bot(command_prefix='!', intents=intents)
 
@@ -94,7 +94,7 @@ async def poll(ctx, *, message):
 # adds a new countdown, sends a message if no announcements channel has been set yet
 @bot.command()
 async def addCountdown(ctx, days: int, *, name):
-    if AnnouceChannel is None:
+    if AnnounceChannel is None:
            await ctx.send("SET AN ANNOUNCEMENT CHANNEL WITH !setAnnounce FIRST!!!")
            return
     else:
@@ -149,10 +149,10 @@ async def count(ctx):
 # purely to test the announcements channel setting
 @bot.command()
 async def testAnnounce(ctx):
-    if AnnouceChannel is not None:
+    if AnnounceChannel is not None:
         await AnnounceChannel.send("HIII")
     else:
-        await ctx.send("NOT SET, Set with !setAnnouce")
+        await ctx.send("NOT SET, Set with !setAnnounce")
 
 @bot.command()
 async def setAnnounce(ctx):
