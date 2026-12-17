@@ -2,3 +2,4 @@
 .venv
 discord.log
 *.json
+test.toml
