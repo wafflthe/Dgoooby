@@ -13,8 +13,8 @@ handler = logging.FileHandler('discord.log', 'w', 'utf-8')
 intents = discord.Intents.default()
 intents.message_content = True
 intents.members = True
-# REMEMBER TO SPELL AnnounceChannel AS AnnounceChannel NOT ANY OTHER WAY
-AnnounceChannel = None
+# REMEMBER TO SPELL AC AS AC NOT ANY OTHER WAY (ok im ass at doing that we changing it to AC)
+AC = None
 
 bot = commands.Bot(command_prefix='!', intents=intents)
 
@@ -94,7 +94,7 @@ async def poll(ctx, *, message):
 # adds a new countdown, sends a message if no announcements channel has been set yet
 @bot.command()
 async def addCountdown(ctx, days: int, *, name):
-    if AnnounceChannel is None:
+    if AC is None:
            await ctx.send("SET AN ANNOUNCEMENT CHANNEL WITH !setAnnounce FIRST!!!")
            return
     else:
@@ -109,37 +109,43 @@ async def addCountdown(ctx, days: int, *, name):
         await ctx.send(f"Countdown \"{name}\" added!")
 
 
-# what actually sends the ctdowns at like... 9 am every day, mabye 8 am idk (set to every 24 hours after bot startup)
-# OK FINISH THIS TO USE AS GOOBY IN BETA ON WAFFL ASAP
+# what actually sends the ctdowns at like... 9 am every day, mabye 8 am idk (set to every 24 hours after bot startup) (this also handles countdown deletion when days == 0)
+# OK FINISH THIS TO USE AS GOOBY IN BETA ON WAFFL ASAP (DONEEE)
+# Perhaps update the hour =9 to a variable so I can edit this faster (I dont like scrolling with nano I should config that text editor)
 @tasks.loop(time=dt.time(hour=9, tzinfo=ZoneInfo("America/Los_Angeles")))
 async def countdown():
     with open("ctdowns.json", "r", encoding="utf-8") as file:
         data = json.load(file)
     for i in range(len(data)):
         if(data[i]["Days"] == 0):
-            await AnnounceChannel.send(f"{data[i]["Name"]} TODAY!!!!")
+            await AC.send(f"{data[i]["Name"]} TODAY!!!!")
             del data[i]
         else:
-            await AnnounceChannel.send(f"{data[i]["Days"]} days till {data[i]["Name"]}")
-            data[i]["Days"] -= 1
+            await AC.send(f"{data[i]["Days"]} days till {data[i]["Name"]}")
+        with open("ctdowns.json", "w", encoding="utf-8") as f:
+                    json.dump(data, f, indent=4)
 
-    #saves updated -= 1 to ctdown
+# Updates countdown days remaining at 1 AM (days -= 1)
+@tasks.loop(time=dt.time(hour=1, tzinfo=ZoneInfo("America/Los_Angeles")))
+async def count():
+    with open("ctdowns.json", "r", encoding="utf-8") as file:
+            data = json.load(file)
+    for i in range(len(data)):
+         data[i]["Days"] -= 1
     with open("ctdowns.json", "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=4)
-
-    #UPDATE PRINTS TO AWAIT AND MAKE EM SEND IN SPECIFIC ANNOUNCEMENTS CHANNEL
-
-# test parsing + addition
+            json.dump(data, f, indent=4)
+    
+#gtest parsing + addition
 @bot.command()
 async def count(ctx):
     with open("ctdowns.json", "r", encoding="utf-8") as file:
         data = json.load(file)
     for i in range(len(data)):
         if(data[i]["Days"] == 0):
-            await AnnounceChannel.send(f"{data[i]["Name"]} TODAY!!!!")
+            await AC.send(f"{data[i]["Name"]} TODAY!!!!")
             del data[i]
         else:
-            await AnnounceChannel.send(f"{data[i]["Days"]} days till {data[i]["Name"]}")
+            await AC.send(f"{data[i]["Days"]} days till {data[i]["Name"]}")
             data[i]["Days"] -= 1
 
     #saves updated -= 1 to ctdown
@@ -149,15 +155,15 @@ async def count(ctx):
 # purely to test the announcements channel setting
 @bot.command()
 async def testAnnounce(ctx):
-    if AnnounceChannel is not None:
-        await AnnounceChannel.send("HIII")
+    if AC is not None:
+        await AC.send("HIII")
     else:
         await ctx.send("NOT SET, Set with !setAnnounce")
 
 @bot.command()
 async def setAnnounce(ctx):
-    global AnnounceChannel
-    AnnounceChannel = ctx.channel
-    await ctx.send(f"Annoucement channel set to #{AnnounceChannel}")
+    global AC
+    AC = ctx.channel
+    await ctx.send(f"Announcement channel set to #{AC}")
 
 bot.run(token, log_handler=handler, log_level=logging.DEBUG)
